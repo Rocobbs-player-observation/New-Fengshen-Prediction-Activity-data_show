@@ -1,0 +1,84 @@
+name: Update and publish Fengshen poll
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: fengshen-pages
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      active: ${{ steps.window.outputs.active }}
+    steps:
+      - name: Check activity window
+        id: window
+        shell: bash
+        run: |
+          # Activity ends at 2027-01-01 00:00 Asia/Shanghai = 2026-12-31 16:00 UTC.
+          end_epoch=$(date -u -d "2026-12-31T16:00:00Z" +%s)
+          now_epoch=$(date -u +%s)
+          if [ "$now_epoch" -ge "$end_epoch" ]; then
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "Activity ended; scheduled forum update will be skipped."
+          else
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: guard
+    if: needs.guard.outputs.active == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: needs.guard.outputs.active == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+        if: needs.guard.outputs.active == 'true'
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Restore published trend history
+        if: needs.guard.outputs.active == 'true'
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          mkdir -p data
+          status=$(curl --silent --show-error --location --output "$RUNNER_TEMP/fengshen-history.json" --write-out '%{http_code}' "$PAGES_BASE_URL/data/history.json" || true)
+          if [ "$status" = "200" ]; then
+            python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); assert d.get("schema_version")==1 and isinstance(d.get("snapshots"), list)' "$RUNNER_TEMP/fengshen-history.json"
+            cp "$RUNNER_TEMP/fengshen-history.json" data/history.json
+            echo "Restored published trend history."
+          elif [ "$status" = "404" ]; then
+            echo "No previously published trend history; keeping the history bundled with this checkout."
+          else
+            echo "Could not restore trend history (HTTP $status); stopping to avoid losing prior points." >&2
+            exit 1
+          fi
+      - name: Read and aggregate public replies
+        if: needs.guard.outputs.active == 'true'
+        run: python fengshen_poll.py
+      - name: Prepare static site
+        run: |
+          mkdir -p site/data site/系别图标 site/assets/pets
+          cp index.html site/
+          cp data/poll.js data/poll.json data/history.js data/history.json site/data/
+          cp -R "系别图标/." site/系别图标/
+          cp -R assets/pets/. site/assets/pets/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

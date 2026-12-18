@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>奉神竞猜 · 社区预测观察</title>
+  <style>
+    :root { --ink:#242d31; --muted:#66727a; --line:#dce4e0; --paper:#f5f7f2; --card:#fffefb; --green:#226e63; --green-soft:#e4f0eb; --gold:#c58b4d; --orange:#bc6045; --shadow:0 15px 45px rgba(31,51,46,.07); }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.5; }
+    body::before { content:""; position:absolute; inset:0 0 auto; height:410px; z-index:-1; background:radial-gradient(circle at 85% 5%,rgba(255,229,181,.65),transparent 34%),linear-gradient(125deg,#d9ebe1,#eef1e9 58%,#f8f0e5); }
+    a { color:var(--green); text-underline-offset:3px; }
+    button,select { font:inherit; }
+    button { cursor:pointer; }
+    .wrap { width:min(1180px,calc(100% - 32px)); margin:auto; }
+    header { padding:44px 0 28px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.18em; font-size:.75rem; font-weight:750; color:var(--green); }
+    h1 { margin:9px 0 8px; font-size:3.45rem; line-height:1.15; letter-spacing:0; }
+    .intro { color:#52615f; max-width:680px; margin:0; }
+    .header-bottom { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:25px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; background:#fffdfa; border:1px solid rgba(34,110,99,.2); border-radius:999px; padding:8px 13px; font-size:.87rem; box-shadow:0 5px 15px rgba(34,110,99,.06); }
+    .dot { width:8px; height:8px; border-radius:50%; background:#b1a69a; }
+    .dot.ok { background:#2d9882; box-shadow:0 0 0 4px #d9eee7; }
+    .dot.stale { background:#e5a143; box-shadow:0 0 0 4px #fff0d9; }
+    .header-actions { display:flex; gap:9px; flex-wrap:wrap; }
+    .action { border:1px solid #cbdad4; background:#fffefa; color:#275b52; border-radius:10px; padding:9px 13px; text-decoration:none; font-weight:650; font-size:.9rem; }
+    .action:hover { background:#eaf4ee; }
+    .pet-showcase { margin-top:22px; padding:15px 18px 12px; color:#f4f4e8; background:#254442; border-radius:8px; }
+    .showcase-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:8px; }
+    .showcase-head strong { font-size:.95rem; }
+    .showcase-head a,.showcase-source { color:#c6d8ca; font-size:.76rem; }
+    .pet-lineup { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+    .pet-item { display:grid; grid-template-rows:118px auto; align-items:end; min-width:0; text-align:center; color:inherit; text-decoration:none; }
+    .pet-item img { width:100%; height:118px; object-fit:contain; filter:drop-shadow(0 7px 9px rgba(7,20,20,.32)); }
+    .pet-item span { display:block; padding-top:5px; font-size:.82rem; }
+    .pet-item:hover span { color:#f2c97c; }
+    main { padding-bottom:55px; }
+    .notice { border:1px solid #ead4ad; background:#fff6e8; color:#80572d; border-radius:12px; padding:12px 15px; margin-bottom:17px; font-size:.91rem; }
+    .notice[hidden] { display:none; }
+    .disclaimer { display:flex; gap:12px; align-items:flex-start; border:1px solid #d8e2dc; background:#f7fbf7; color:#53655d; border-radius:12px; padding:13px 15px; margin-bottom:17px; font-size:.88rem; }
+    .disclaimer strong { color:#2a5f54; white-space:nowrap; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .metric,.panel { background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:16px; }
+    .metric { padding:19px 20px; min-height:128px; }
+    .metric .label { color:var(--muted); font-size:.89rem; }
+    .metric strong { display:block; margin:7px 0 1px; font-size:clamp(1.65rem,3vw,2.3rem); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .metric small { color:#86918d; }
+    .section-head { margin:34px 1px 15px; display:flex; align-items:baseline; justify-content:space-between; gap:15px; }
+    h2 { margin:0; font-size:1.35rem; letter-spacing:-.025em; }
+    .section-head p { margin:0; color:var(--muted); font-size:.9rem; }
+    .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .panel { padding:21px; min-width:0; }
+    .panel h3 { margin:0 0 3px; font-size:1.1rem; }
+    .panel .sub { margin:0 0 19px; font-size:.82rem; color:#84908a; }
+    .bar-row { margin:13px 0 17px; }
+    .bar-meta { display:flex; justify-content:space-between; gap:10px; font-size:.91rem; }
+    .bar-meta strong { font-variant-numeric:tabular-nums; }
+    .bar-name { display:inline-flex; align-items:center; gap:7px; min-width:0; }
+    .bar-track { width:100%; height:8px; border-radius:12px; background:#e8eee9; overflow:hidden; margin-top:7px; }
+    .bar-fill { height:100%; width:0; background:var(--green); border-radius:12px; transition:width .4s; }
+    .bar-fill.artifact { background:#c28a52; }
+    .bar-fill.attribute { background:#8c74ab; }
+    .choice-id { display:inline-block; color:#778b82; min-width:1.45em; font-weight:700; }
+    .type-pair { display:inline-flex; align-items:center; gap:5px; vertical-align:middle; }
+    .type-icons { display:inline-flex; align-items:center; gap:2px; }
+    .type-icon { display:block; width:28px; height:28px; object-fit:contain; flex:none; }
+    .type-names { color:#53645d; font-size:.88em; }
+    #chosenName { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:3px; }
+    .split { display:grid; grid-template-columns:330px minmax(0,1fr); gap:12px; align-items:start; }
+    .select-stack { display:grid; gap:13px; margin:18px 0; }
+    label.input-label { display:grid; gap:5px; font-size:.86rem; font-weight:650; color:#5d6e68; }
+    select { background:#f7faf7; border:1px solid #cbdad4; padding:11px; border-radius:9px; color:var(--ink); width:100%; }
+    .result { background:#e5f1e9; border-radius:12px; padding:18px; margin-top:17px; }
+    .code { font-size:1.6rem; font-weight:800; letter-spacing:.1em; color:var(--green); }
+    .result strong { font-size:1.28rem; }
+    .fine { font-size:.82rem; color:#687873; }
+    .trend-block { margin-top:20px; }
+    .trend-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:4px; }
+    .trend-head h4 { margin:0; font-size:.98rem; }
+    .trend-head span,.trend-note { color:#72817a; font-size:.76rem; }
+    .trend-chart { min-height:190px; width:100%; }
+    .trend-chart svg { display:block; width:100%; height:auto; overflow:visible; }
+    .trend-grid { stroke:#e5eae4; stroke-width:1; }
+    .trend-axis { fill:#77847d; font:11px "PingFang SC","Microsoft YaHei",sans-serif; }
+    .trend-line { fill:none; stroke:#b85f44; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+    .trend-point { fill:#fffefb; stroke:#b85f44; stroke-width:3; }
+    .trend-empty { display:grid; place-items:center; min-height:165px; color:#829087; font-size:.84rem; text-align:center; }
+    .table-wrap { overflow:auto; max-height:680px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th { color:#71817b; font-weight:650; background:var(--card); text-align:left; position:sticky; top:0; }
+    th,td { padding:10px 11px; border-bottom:1px solid #e8ede8; white-space:nowrap; }
+    td:last-child,th:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+    tr.highlight { background:#e9f3eb; color:#205d52; font-weight:750; }
+    .table-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }
+    .table-toolbar p { margin:0; color:var(--muted); font-size:.85rem; }
+    .table-toolbar label { font-size:.85rem; color:#53665d; }
+    .method { margin-top:17px; color:#5d6c66; font-size:.88rem; }
+    .method summary { cursor:pointer; font-weight:700; color:#2a5a50; }
+    .method p { margin:11px 0 0; }
+    footer { border-top:1px solid #dce6df; padding:22px 0 35px; color:#718079; font-size:.82rem; }
+    @media(max-width:850px) { .three { grid-template-columns:1fr; } .split { grid-template-columns:1fr; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:520px) { header { padding-top:31px; } h1 { font-size:2.25rem; } .metrics { gap:8px; } .metric { padding:14px; min-height:115px; } .panel { padding:16px; } .section-head { display:block; } .section-head p { margin-top:4px; } .header-actions { width:100%; } .action { flex:1; text-align:center; } th,td { padding:9px 7px; } .pet-showcase { margin-right:-16px; margin-left:-16px; border-radius:0; padding-right:16px; padding-left:16px; } .pet-lineup { display:flex; gap:7px; overflow-x:auto; scroll-snap-type:x mandatory; padding:2px 0 7px; } .pet-item { flex:0 0 116px; grid-template-rows:105px auto; scroll-snap-align:start; } .pet-item img { height:105px; } .showcase-head { align-items:flex-start; flex-direction:column; gap:2px; } .trend-head { align-items:flex-start; flex-direction:column; gap:0; } }
+    html { background:#dfe9e2; }
+    body { position:relative; overflow-x:hidden; isolation:isolate; background:linear-gradient(180deg,#edf4ef 0,#f5f6f0 44%,#f6f7f3 100%); }
+    body::before { position:fixed; inset:0; height:auto; z-index:-3; opacity:.9; background:radial-gradient(circle at 50% -8%,rgba(255,245,210,.84),transparent 34%),radial-gradient(circle at 4% 38%,rgba(179,221,204,.38),transparent 30%),radial-gradient(circle at 96% 72%,rgba(220,194,146,.25),transparent 28%),linear-gradient(135deg,#e0eee6,#f6f4eb 58%,#e9eee9); }
+    header, main, footer { position:relative; z-index:1; }
+    .realm-backdrop { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .realm-backdrop::before { content:""; position:absolute; inset:0; opacity:.32; background-image:linear-gradient(rgba(34,110,99,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(34,110,99,.08) 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(to bottom,black,transparent 72%); }
+    .realm-backdrop::after { content:""; position:absolute; width:70vw; height:70vw; max-width:900px; max-height:900px; left:50%; top:34%; transform:translate(-50%,-50%); border:1px solid rgba(197,139,77,.16); border-radius:50%; box-shadow:0 0 0 32px rgba(197,139,77,.035),0 0 0 68px rgba(197,139,77,.025); }
+    .realm-pet { position:absolute; width:clamp(170px,20vw,330px); aspect-ratio:1; opacity:.105; filter:drop-shadow(0 16px 20px rgba(25,52,47,.28)); mix-blend-mode:multiply; animation:realmFloat 13s ease-in-out infinite; }
+    .realm-pet img { width:100%; height:100%; object-fit:contain; }
+    .realm-pet--dragon { left:-78px; top:12%; transform:rotate(-10deg); }
+    .realm-pet--phoenix { right:-72px; top:7%; transform:rotate(9deg); animation-delay:-4s; }
+    .realm-pet--deer { left:-76px; top:57%; transform:rotate(8deg); animation-delay:-7s; }
+    .realm-pet--fox { right:-84px; top:43%; transform:rotate(-8deg); animation-delay:-2s; }
+    .realm-pet--lion { left:22%; bottom:-118px; width:260px; transform:rotate(-4deg); animation-delay:-9s; }
+    .realm-pet--crane { right:20%; bottom:-90px; width:300px; transform:rotate(5deg); animation-delay:-6s; }
+    .realm-pet--tortoise { left:48%; top:18%; width:240px; opacity:.065; animation-delay:-11s; }
+    @keyframes realmFloat { 0%,100% { translate:0 0; } 50% { translate:0 -12px; } }
+    .hero-shell { margin-top:22px; padding:48px clamp(24px,5vw,62px) 24px; color:#f4f5e9; border:1px solid rgba(255,255,255,.25); border-radius:34px; overflow:hidden; isolation:isolate; background:linear-gradient(125deg,rgba(24,63,59,.98),rgba(32,82,73,.95) 48%,rgba(61,69,54,.96)); box-shadow:0 28px 70px rgba(23,62,56,.2),inset 0 1px rgba(255,255,255,.22); }
+    .hero-shell::before { content:""; position:absolute; inset:-35% -10% auto 39%; height:135%; z-index:-1; border:1px solid rgba(247,211,135,.21); border-radius:50%; transform:rotate(-15deg); box-shadow:0 0 0 24px rgba(247,211,135,.04),0 0 0 48px rgba(247,211,135,.025); }
+    .hero-shell::after { content:""; position:absolute; right:-8%; top:-45%; width:58%; height:130%; z-index:-1; background:radial-gradient(ellipse,rgba(255,226,160,.24),transparent 62%); transform:rotate(18deg); }
+    .hero-shell .eyebrow { color:#f3cd83; }
+    .hero-shell h1 { position:relative; max-width:650px; color:#fffbee; text-shadow:0 7px 20px rgba(5,24,23,.3); }
+    .hero-shell .intro { position:relative; color:#d7e7dc; max-width:620px; }
+    .hero-shell .header-bottom { position:relative; }
+    .hero-shell .badge { color:#ebf5e9; background:rgba(11,46,43,.42); border-color:rgba(232,246,228,.22); box-shadow:none; }
+    .hero-shell .action { color:#edf7eb; background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.26); }
+    .hero-shell .action:hover { background:rgba(255,255,255,.16); }
+    .hero-pet { position:absolute; z-index:0; display:block; pointer-events:auto; opacity:.8; filter:drop-shadow(0 18px 12px rgba(4,24,23,.36)); transition:transform .35s ease,opacity .35s ease; }
+    .hero-pet:hover { opacity:1; }
+    .hero-pet img { display:block; width:100%; height:100%; object-fit:contain; }
+    .hero-shell > *:not(.hero-pet):not(.hero-stamp) { position:relative; z-index:1; }
+    .hero-pet--left { left:auto; right:195px; top:-52px; width:258px; opacity:.68; transform:rotate(-8deg); }
+    .hero-pet--right { right:-42px; top:4px; width:255px; transform:rotate(8deg); }
+    .hero-pet--top { right:21%; top:80px; width:155px; opacity:.28; transform:rotate(-4deg); }
+    .hero-pet--left:hover { transform:rotate(-5deg) translateY(-7px); }
+    .hero-pet--right:hover { transform:rotate(5deg) translateY(-7px); }
+    .pet-showcase { position:relative; margin-top:28px; padding:17px 18px 15px; border:1px solid rgba(247,211,135,.2); border-radius:20px; background:linear-gradient(110deg,rgba(9,40,39,.72),rgba(24,65,60,.7)); box-shadow:inset 0 1px rgba(255,255,255,.12),0 12px 28px rgba(5,30,28,.12); overflow:hidden; }
+    .pet-showcase::before { content:""; position:absolute; width:310px; height:310px; right:-120px; top:-200px; border:1px solid rgba(247,211,135,.22); border-radius:50%; box-shadow:0 0 0 24px rgba(247,211,135,.05); }
+    .showcase-head { position:relative; }
+    .showcase-head strong { color:#f7d78f; letter-spacing:.08em; }
+    .pet-lineup { position:relative; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; }
+    .pet-item { position:relative; grid-template-rows:104px auto; padding:4px 3px 7px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:rgba(255,255,255,.045); transition:background .25s ease,transform .25s ease,border-color .25s ease; }
+    .pet-item:hover { background:rgba(255,255,255,.12); border-color:rgba(247,211,135,.38); transform:translateY(-4px); }
+    .pet-item img { height:104px; }
+    .pet-item span { color:#eaf2e7; }
+    .pet-item:hover span { color:#f7d78f; }
+    .pet-item--unknown { border:1px dashed rgba(247,211,135,.55); background:radial-gradient(circle at 50% 46%,rgba(247,211,135,.16),rgba(255,255,255,.035) 70%); cursor:default; }
+    .pet-item--unknown:hover { transform:none; background:radial-gradient(circle at 50% 46%,rgba(247,211,135,.16),rgba(255,255,255,.035) 70%); }
+    .unknown-art { position:relative; display:block; height:104px; overflow:hidden; }
+    .unknown-art img { display:block; width:100%; height:104px; object-fit:contain; transform:scale(1.52); opacity:.6; filter:brightness(0) invert(.83) sepia(.18) saturate(.7); }
+    .unknown-art b { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(255,228,165,.75); border-radius:50%; background:rgba(11,40,39,.86); box-shadow:0 5px 18px rgba(5,24,22,.4); color:#ffe2a3; font-size:1.8rem; line-height:1; }
+    .pet-item--unknown span:last-child { color:#ffe2a3; font-weight:700; }
+    .showcase-swipe { display:none; position:relative; margin:10px 2px 0; color:#f3cd83; font-size:.72rem; }
+    .metric,.panel { background:rgba(255,254,251,.88); backdrop-filter:blur(11px); }
+    .metric { position:relative; overflow:hidden; }
+    .metric::after { content:""; position:absolute; right:-22px; bottom:-44px; width:120px; height:120px; border:1px solid rgba(34,110,99,.1); border-radius:50%; box-shadow:0 0 0 15px rgba(34,110,99,.035); }
+    .section-head { position:relative; }
+    .panel { position:relative; overflow:hidden; }
+    .mobile-scroll-hint { display:none; color:#72817a; font-size:.76rem; margin:8px 0 0; }
+    .table-wrap { scrollbar-color:#90a69b #eef2ed; scrollbar-width:thin; }
+    .panel::before { content:""; position:absolute; left:0; top:0; width:76px; height:3px; background:linear-gradient(90deg,var(--green),transparent); opacity:.7; }
+    footer { background:rgba(246,248,243,.52); }
+    @media(max-width:850px) { .realm-pet--tortoise { display:none; } .hero-pet--left { right:-45px; top:90px; width:210px; opacity:.28; } .hero-pet--right { right:-60px; top:-20px; width:190px; opacity:.34; } .hero-pet--top { display:none; } .pet-lineup { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media(max-width:520px) { .realm-pet { opacity:.06; } .realm-pet--lion,.realm-pet--crane { display:none; } .hero-shell { margin-top:10px; padding:35px 18px 16px; border-radius:24px; } .hero-pet--left { left:auto; right:-28px; top:-45px; width:175px; opacity:.15; } .hero-pet--right { right:-74px; top:52px; width:175px; opacity:.16; } .hero-pet--top { display:none; } .hero-shell h1 { font-size:clamp(1.9rem,9vw,2.25rem); } .hero-shell .intro { overflow-wrap:anywhere; } .hero-shell .header-bottom { gap:10px; } .pet-lineup { display:flex; gap:7px; overflow-x:auto; scroll-snap-type:x mandatory; padding:2px 0 7px; } .pet-item { flex:0 0 116px; } }
+    @media(max-width:520px) { .mobile-scroll-hint,.showcase-swipe { display:block; } .trend-chart { min-height:125px; } }
+    @media(max-width:360px) { .hero-shell .header-actions { gap:6px; } .hero-shell .action { padding:9px 7px; font-size:.8rem; white-space:nowrap; } }
+    @media(prefers-reduced-motion:reduce) { .realm-pet { animation:none; } .hero-pet,.pet-item { transition:none; } }
+  </style>
+</head>
+<body>
+  <div class="realm-backdrop" aria-hidden="true">
+    <div class="realm-pet realm-pet--dragon"><img src="./assets/pets/2768.png" alt=""></div>
+    <div class="realm-pet realm-pet--phoenix"><img src="./assets/pets/2030.png" alt=""></div>
+    <div class="realm-pet realm-pet--deer"><img src="./assets/pets/3018.png" alt=""></div>
+    <div class="realm-pet realm-pet--fox"><img src="./assets/pets/3081.png" alt=""></div>
+    <div class="realm-pet realm-pet--lion"><img src="./assets/pets/3159.png" alt=""></div>
+    <div class="realm-pet realm-pet--crane"><img src="./assets/pets/3266.png" alt=""></div>
+    <div class="realm-pet realm-pet--tortoise"><img src="./assets/pets/3361.png" alt=""></div>
+  </div>
+  <header class="wrap hero-shell">
+    <a class="hero-pet hero-pet--left" href="https://roco.dvg.cn/spirit_info.php?id=2768" target="_blank" rel="noopener noreferrer" aria-label="查看战钺蟠龙图鉴"><img src="./assets/pets/2768.png" alt=""></a>
+    <a class="hero-pet hero-pet--right" href="https://roco.dvg.cn/spirit_info.php?id=3361" target="_blank" rel="noopener noreferrer" aria-label="查看赑瑞玄龟图鉴"><img src="./assets/pets/3361.png" alt=""></a>
+    <a class="hero-pet hero-pet--top" href="https://roco.dvg.cn/spirit_info.php?id=3266" target="_blank" rel="noopener noreferrer" aria-label="查看琴澜鸣鹤图鉴"><img src="./assets/pets/3266.png" alt=""></a>
+    <div class="eyebrow">洛克王国 · 2027 祈福节</div>
+    <h1>奉神竞猜观察</h1>
+    <p class="intro">追踪官方论坛活动帖里玩家对动物、器物和双系别的猜想。这里显示的是公开回复的统计，不代表官方答案。</p>
+    <div class="header-bottom">
+      <span class="badge"><span id="stateDot" class="dot"></span><span id="status">正在读取数据…</span></span>
+      <div class="header-actions">
+        <button class="action" id="reload" type="button" title="重新读取页面数据，不直接抓取论坛">刷新统计</button>
+        <a class="action" href="https://17roco.gamebbs.qq.com/forum.php?mod=viewthread&amp;tid=166433" target="_blank" rel="noopener noreferrer">查看活动原帖 ↗</a>
+      </div>
+    </div>
+    <section class="pet-showcase" aria-label="奉神灵兽图鉴">
+      <div class="showcase-head"><strong>奉神灵兽</strong><a href="https://roco.dvg.cn/" target="_blank" rel="noopener noreferrer">立绘素材：洛克小册子（DVG） ↗</a></div>
+      <div class="pet-lineup">
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=2768" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/2768.png" alt="战钺蟠龙" width="300" height="300"><span>战钺蟠龙</span></a>
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=2030" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/2030.png" alt="乾镜双凤" width="300" height="300"><span>乾镜双凤</span></a>
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=3018" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/3018.png" alt="云举瑶鹿" width="300" height="300"><span>云举瑶鹿</span></a>
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=3081" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/3081.png" alt="青钟翾狐" width="300" height="300"><span>青钟翾狐</span></a>
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=3159" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/3159.png" alt="砾尊狂狮" width="300" height="300"><span>砾尊狂狮</span></a>
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=3266" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/3266.png" alt="琴澜鸣鹤" width="300" height="300"><span>琴澜鸣鹤</span></a>
+        <a class="pet-item" href="https://roco.dvg.cn/spirit_info.php?id=3361" target="_blank" rel="noopener noreferrer"><img src="./assets/pets/3361.png" alt="赑瑞玄龟" width="300" height="300"><span>赑瑞玄龟</span></a>
+        <div class="pet-item pet-item--unknown" role="img" aria-label="下一只奉神未知；迪莫剪影仅作视觉占位">
+          <div class="unknown-art"><img src="./assets/pets/dimo-137.png" alt=""><b aria-hidden="true">?</b></div><span>下一只 · ？</span>
+        </div>
+      </div>
+      <p class="showcase-swipe">向右滑动查看全部卡片 →</p>
+    </section>
+  </header>
+  <main class="wrap">
+    <div class="notice" id="notice" hidden></div>
+    <div class="disclaimer" role="note"><strong>免责声明</strong><span>本页面由玩家制作，非洛克王国官方页面。统计结果仅反映公开回复中的社区猜想，不代表官方答案、正式投票结果、中奖资格或奖励承诺；活动相关事项请以官方公告为准。</span></div>
+    <section class="metrics" aria-label="统计概况">
+      <div class="metric"><div class="label">有效玩家竞猜</div><strong id="unique">—</strong><small>每位玩家只计最后一条可识别竞猜</small></div>
+      <div class="metric"><div class="label">可识别竞猜回复</div><strong id="recognized">—</strong><small>含被后续竞猜覆盖的回帖</small></div>
+      <div class="metric"><div class="label">重复后覆盖</div><strong id="superseded">—</strong><small>同一玩家较早的竞猜</small></div>
+      <div class="metric"><div class="label">未识别回复</div><strong id="unrecognized">—</strong><small>活动期内未能解析的回帖</small></div>
+    </section>
+
+    <div class="section-head"><h2>具体组合</h2><p>查询任意组合在已统计竞猜中的热度</p></div>
+    <section class="split">
+      <div class="panel">
+        <h3>选择一个组合</h3><p class="sub">默认展示 E－C－D；可随时切换</p>
+        <div class="select-stack">
+          <label class="input-label">动物<select id="animalSelect"></select></label>
+          <label class="input-label">器物<select id="artifactSelect"></select></label>
+          <label class="input-label">属性<select id="attributeSelect"></select></label>
+        </div>
+        <div class="result"><div class="code" id="chosenCode">ECD</div><div id="chosenName">虎形 · 虎符 · 机械＋幽灵</div><div style="margin-top:10px"><strong id="chosenCount">—</strong> 人选择 <span id="chosenShare" class="fine"></span></div><div id="chosenRank" class="fine"></div></div>
+        <div class="trend-block">
+          <div class="trend-head"><h4>组合热度排名趋势</h4><span id="trendSummary">等待历史数据</span></div>
+          <div id="trendChart" class="trend-chart" role="img" aria-label="所选组合的历史排名趋势"></div>
+          <div class="trend-note">按每次成功抓取记录；排名第 1 位显示在顶部</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-toolbar"><div><h3>组合排行</h3><p>相同票数按字母顺序排列</p><p class="mobile-scroll-hint">表格可左右滑动查看人数</p></div><label><input type="checkbox" id="allRows"> 显示全部 125 种</label></div>
+        <div class="table-wrap"><table><thead><tr><th>排名</th><th>组合</th><th>动物 · 礼器</th><th>系别组合</th><th>人数</th></tr></thead><tbody id="ranking"></tbody></table></div>
+      </div>
+    </section>
+
+    <div class="section-head"><h2>三个选项的倾向</h2><p>百分比基于有效玩家竞猜，非中奖概率</p></div>
+    <section class="three" aria-label="分组选项统计">
+      <div class="panel"><h3>动物原型</h3><p class="sub">谁会成为新的灵兽？</p><div id="animalBars"></div></div>
+      <div class="panel"><h3>礼器原型</h3><p class="sub">哪件器物赋予其形？</p><div id="artifactBars"></div></div>
+      <div class="panel"><h3>属性组合</h3><p class="sub">两种系别，不分主副</p><div id="attributeBars"></div></div>
+    </section>
+
+    <details class="panel method"><summary>数据说明与免责声明</summary>
+      <p>数据来自活动帖的公开回复，用于展示社区猜想的整体倾向。</p>
+      <p id="scanInfo">等待数据。</p>
+      <p>页面可能存在更新延迟，部分回复也可能因页面变动或识别失败而未被统计。统计结果不等同于官方结果，活动答案、规则、中奖名单和奖励发放均以官方信息为准。</p>
+    </details>
+  </main>
+  <footer><div class="wrap">玩家制作的非官方统计工具 · 数据来源：洛克王国官方论坛公开活动帖 · 不收集或展示玩家身份信息</div></footer>
+<script>
+(() => {
+  'use strict';
+  const labels = {
+    animal: {A:'蝙蝠形',B:'象形',C:'鱼形',D:'蛇形',E:'虎形'},
+    artifact: {A:'耒耜',B:'司南',C:'虎符',D:'鼎',E:'浑天仪'},
+    attribute: {A:'萌+毒',B:'毒+幽灵',C:'幽灵+萌',D:'机械+幽灵',E:'萌+机械'}
+  };
+  const attributeTypes = {
+    A:['萌','毒'], B:['毒','幽灵'], C:['幽灵','萌'], D:['机械','幽灵'], E:['萌','机械']
+  };
+  const $ = id => document.getElementById(id);
+  const format = n => Number(n ?? 0).toLocaleString('zh-CN');
+  const pct = (n, total) => total ? (100 * n / total).toFixed(1) + '%' : '0.0%';
+  const ACTIVITY_END = new Date('2027-01-01T00:00:00+08:00');
+  let data = null;
+  let historyData = null;
+  let loading = false;
+
+  for (const [category, id, initial] of [['animal','animalSelect','E'],['artifact','artifactSelect','C'],['attribute','attributeSelect','D']]) {
+    for (const [code,name] of Object.entries(labels[category])) {
+      const option = new Option(`${code} · ${name}`,code,code===initial,code===initial);
+      $(id).add(option);
+    }
+    $(id).addEventListener('change',renderChoice);
+  }
+  $('allRows').addEventListener('change',renderTable);
+  $('reload').addEventListener('click',load);
+  setInterval(load,60_000);
+
+  function setNotice(text) { $('notice').textContent=text; $('notice').hidden=!text; }
+  function createTypePair(code) {
+    const types=attributeTypes[code];
+    if (!types) return document.createTextNode(labels.attribute[code]||code);
+    const pair=document.createElement('span'); pair.className='type-pair';
+    pair.setAttribute('aria-label',types.join('、'));
+    const icons=document.createElement('span'); icons.className='type-icons';
+    for (const type of types) {
+      const image=document.createElement('img');
+      image.className='type-icon'; image.src=`./系别图标/${type}.png`;
+      image.alt=`${type}系`; image.title=`${type}系`; image.width=28; image.height=28;
+      image.loading='lazy';
+      icons.append(image);
+    }
+    const names=document.createElement('span'); names.className='type-names'; names.textContent=types.join(' + ');
+    pair.append(icons,names);
+    return pair;
+  }
+  function showStatus() {
+    if (!data) return;
+    const at = new Date(data.generated_at);
+    const valid = !Number.isNaN(at.valueOf());
+    const ended = Date.now() >= ACTIVITY_END.getTime();
+    const old = !ended && (!valid || Date.now()-at.getTime()>2*60*60*1000);
+    $('stateDot').className='dot '+(ended||old?'stale':'ok');
+    const time = valid ? new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',dateStyle:'medium',timeStyle:'short'}).format(at) : '未知时间';
+    $('status').textContent=ended ? '活动已结束 · 统计已停止更新' : `统计于 ${time}（北京时间）${old?' · 数据可能已过期':''}`;
+    setNotice(ended ? '活动已结束，页面保留最终统计结果，不再自动抓取新回复。' : (old?'距上次成功抓取已超过两小时。论坛或定时任务可能暂时不可用，请以页面时间为准。':''));
+  }
+  function loadScript(path) {
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=path;
+      script.onload=()=>{script.remove();resolve();};
+      script.onerror=()=>{script.remove();reject(new Error(`Could not load ${path}`));};
+      document.head.append(script);
+    });
+  }
+  async function load() {
+    if (loading) return;
+    loading=true;
+    try {
+      const check=Date.now();
+      await loadScript('./data/poll.js?check='+check);
+      const incoming=window.FENGSHEN_POLL;
+      if (!incoming || incoming.schema_version!==1 || !Array.isArray(incoming.combinations)) {
+        throw new Error('数据文件格式不正确');
+      }
+      data=incoming;
+      try {
+        await loadScript('./data/history.js?check='+check);
+        const history=window.FENGSHEN_HISTORY;
+        historyData=history?.schema_version===1 && Array.isArray(history.snapshots) ? history : null;
+      } catch {}
+      render();
+    } catch {
+      if (!data) {
+        $('status').textContent='尚无统计数据';
+        setNotice('请先运行 python fengshen_poll.py 生成 data/poll.js，再打开页面。');
+      } else {
+        setNotice('检查更新失败，当前仍显示上一次成功的数据。');
+      }
+    } finally {
+      loading=false;
+    }
+  }
+  function renderBars(category, containerId) {
+    const root=$(containerId); root.replaceChildren();
+    for (const item of data.marginals[category]) {
+      const row=document.createElement('div'); row.className='bar-row';
+      const meta=document.createElement('div'); meta.className='bar-meta';
+      const name=document.createElement('span'); name.className='bar-name';
+      const code=document.createElement('span'); code.className='choice-id'; code.textContent=item.code;
+      name.append(code,category==='attribute'?createTypePair(item.code):document.createTextNode(item.label));
+      const value=document.createElement('strong'); value.textContent=`${format(item.count)} · ${pct(item.count,data.unique_votes)}`;
+      meta.append(name,value);
+      const track=document.createElement('div'); track.className='bar-track';
+      const fill=document.createElement('div'); fill.className='bar-fill '+category;
+      fill.style.width=pct(item.count,data.unique_votes);
+      track.append(fill); row.append(meta,track); root.append(row);
+    }
+  }
+  function sorted() { return [...data.combinations].sort((a,b)=>b.count-a.count||a.code.localeCompare(b.code)); }
+  function renderChoice() {
+    const code=$('animalSelect').value+$('artifactSelect').value+$('attributeSelect').value;
+    $('chosenCode').textContent=code;
+    $('chosenName').replaceChildren(document.createTextNode(`${labels.animal[code[0]]} · ${labels.artifact[code[1]]} · `),createTypePair(code[2]));
+    if (!data) return;
+    const ranking=sorted(); const index=ranking.findIndex(x=>x.code===code);
+    const count=index<0?0:ranking[index].count;
+    $('chosenCount').textContent=format(count);
+    $('chosenShare').textContent=`（${pct(count,data.unique_votes)}）`;
+    $('chosenRank').textContent=count?`组合热度第 ${index+1} / 125 位`:'目前暂无可识别竞猜';
+    renderTrend(code,index+1);
+    renderTable();
+  }
+  function renderTable() {
+    if (!data) return;
+    const rows=sorted(); const chosen=$('animalSelect').value+$('artifactSelect').value+$('attributeSelect').value;
+    const shown=$('allRows').checked?rows:rows.filter((x,i)=>i<15||x.code===chosen);
+    const body=$('ranking'); body.replaceChildren();
+    const ranks=new Map(rows.map((x,i)=>[x.code,i+1]));
+    for (const item of shown) {
+      const tr=document.createElement('tr'); if(item.code===chosen) tr.className='highlight';
+      const values=[ranks.get(item.code),item.code,`${labels.animal[item.code[0]]} · ${labels.artifact[item.code[1]]}`,null,format(item.count)];
+      for (const [index,val] of values.entries()) {
+        const td=document.createElement('td');
+        if (index===3) td.append(createTypePair(item.code[2]));
+        else td.textContent=val;
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+  }
+  function validHistorySnapshot(snapshot) {
+    if (!snapshot || typeof snapshot.generated_at!=='string' || !Array.isArray(snapshot.combinations) || snapshot.combinations.length!==125) return false;
+    const codes=new Set(snapshot.combinations.map(item=>item?.code));
+    return codes.size===125 && snapshot.combinations.every(item=>/^[A-E]{3}$/.test(item.code) && Number.isFinite(Number(item.count)));
+  }
+  function trendSnapshots() {
+    const snapshots=(historyData?.snapshots||[]).filter(validHistorySnapshot).slice(-500);
+    if (data && !snapshots.some(item=>item.generated_at===data.generated_at)) {
+      snapshots.push({generated_at:data.generated_at,unique_votes:data.unique_votes,combinations:data.combinations});
+    }
+    return snapshots.sort((a,b)=>new Date(a.generated_at)-new Date(b.generated_at));
+  }
+  function trendRank(snapshot,code) {
+    const rows=[...snapshot.combinations].sort((a,b)=>Number(b.count)-Number(a.count)||(a.code<b.code?-1:a.code>b.code?1:0));
+    return rows.findIndex(item=>item.code===code)+1;
+  }
+  function svgNode(tag,attributes={},text) {
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,String(value));
+    if (text!==undefined) node.textContent=text;
+    return node;
+  }
+  function renderTrend(code,currentRank) {
+    const root=$('trendChart'); root.replaceChildren();
+    const snapshots=trendSnapshots();
+    $('trendSummary').textContent=snapshots.length?`共 ${format(snapshots.length)} 次更新 · 当前第 ${currentRank} 位`:'暂无历史数据';
+    if (!snapshots.length) {
+      const empty=document.createElement('div'); empty.className='trend-empty'; empty.textContent='首次成功更新后将显示组合排名变化'; root.append(empty); return;
+    }
+    const ranks=snapshots.map(item=>trendRank(item,code));
+    const maxRank=Math.min(125,Math.max(10,Math.ceil(Math.max(...ranks)/5)*5));
+    const width=760,height=250,left=57,right=16,top=15,bottom=38;
+    const plotWidth=width-left-right,plotHeight=height-top-bottom;
+    const xAt=index=>snapshots.length===1?left+plotWidth/2:left+index*plotWidth/(snapshots.length-1);
+    const yAt=rank=>top+(rank-1)*plotHeight/(maxRank-1);
+    const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`${code} 组合历史排名趋势，排名第一显示在顶部`});
+    const ticks=[...new Set([1,Math.round(maxRank/4),Math.round(maxRank/2),Math.round(maxRank*3/4),maxRank])];
+    for (const tick of ticks) {
+      const y=yAt(tick);
+      svg.append(svgNode('line',{x1:left,y1:y,x2:width-right,y2:y,class:'trend-grid'}));
+      svg.append(svgNode('text',{x:left-9,y:y+4,'text-anchor':'end',class:'trend-axis'},`第 ${tick} 名`));
+    }
+    const points=ranks.map((rank,index)=>[xAt(index),yAt(rank)]);
+    const path=points.map((point,index)=>`${index?'L':'M'} ${point[0]} ${point[1]}`).join(' ');
+    svg.append(svgNode('path',{d:path,class:'trend-line'}));
+    for (let index=0;index<points.length;index++) {
+      const [x,y]=points[index],stamp=new Date(snapshots[index].generated_at);
+      const title=`${new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',dateStyle:'medium',timeStyle:'short'}).format(stamp)} · 第 ${ranks[index]} 位 · ${format(snapshots[index].unique_votes)} 票`;
+      const point=svgNode('circle',{cx:x,cy:y,r:5,class:'trend-point'}); point.append(svgNode('title',{},title)); svg.append(point);
+    }
+    const labelIndexes=[...new Set([0,Math.floor((snapshots.length-1)/2),snapshots.length-1])];
+    for (const index of labelIndexes) {
+      const stamp=new Date(snapshots[index].generated_at);
+      const label=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(stamp);
+      const anchor=index===0?'start':index===snapshots.length-1?'end':'middle';
+      svg.append(svgNode('text',{x:xAt(index),y:height-11,'text-anchor':anchor,class:'trend-axis'},label));
+    }
+    root.append(svg);
+  }
+  function render() {
+    $('unique').textContent=format(data.unique_votes);
+    $('recognized').textContent=format(data.recognized_replies);
+    $('superseded').textContent=format(data.superseded_replies);
+    $('unrecognized').textContent=format(data.unrecognized_replies);
+    $('scanInfo').textContent=`最近一次汇总包含 ${format(data.unique_votes)} 个有效竞猜，更新时间见页面顶部。数据由定时任务更新，可能存在延迟。`;
+    for (const [category,id] of [['animal','animalBars'],['artifact','artifactBars'],['attribute','attributeBars']]) renderBars(category,id);
+    renderChoice(); showStatus();
+  }
+  load();
+})();
+</script>
+</body>
+</html>
