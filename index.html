@@ -91,6 +91,8 @@
     th { color:#71817b; font-weight:650; background:var(--card); text-align:left; position:sticky; top:0; }
     th,td { padding:10px 11px; border-bottom:1px solid #e8ede8; white-space:nowrap; }
     td:last-child,th:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+    tbody tr[data-code] { cursor:pointer; transition:background-color .16s, box-shadow .16s; }
+    tbody tr[data-code]:hover, tbody tr[data-code]:focus-visible { background:#eef7f0; box-shadow:inset 3px 0 0 var(--green); outline:none; }
     tr.highlight { background:#e9f3eb; color:#205d52; font-weight:750; }
     .table-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }
     .table-toolbar p { margin:0; color:var(--muted); font-size:.85rem; }
@@ -238,7 +240,7 @@
         </div>
       </div>
       <div class="panel">
-        <div class="table-toolbar"><div><h3>组合排行</h3><p>相同票数按字母顺序排列</p><p class="mobile-scroll-hint">表格可左右滑动查看人数</p></div><label><input type="checkbox" id="allRows"> 显示全部 125 种</label></div>
+        <div class="table-toolbar"><div><h3>组合排行</h3><p>点击组合行可跳转至上方选择</p><p class="mobile-scroll-hint">表格可左右滑动查看人数</p></div><label><input type="checkbox" id="allRows"> 显示全部 125 种</label></div>
         <div class="table-wrap"><table><thead><tr><th>排名</th><th>组合</th><th>动物 · 礼器</th><th>系别组合</th><th>人数</th></tr></thead><tbody id="ranking"></tbody></table></div>
       </div>
     </section>
@@ -383,6 +385,13 @@
     renderTrend(code,index+1);
     renderTable();
   }
+  function selectCombination(code) {
+    if (!/^[A-E]{3}$/.test(code)) return;
+    $('animalSelect').value=code[0];
+    $('artifactSelect').value=code[1];
+    $('attributeSelect').value=code[2];
+    renderChoice();
+  }
   function renderTable() {
     if (!data) return;
     const rows=sorted(); const chosen=$('animalSelect').value+$('artifactSelect').value+$('attributeSelect').value;
@@ -390,7 +399,19 @@
     const body=$('ranking'); body.replaceChildren();
     const ranks=new Map(rows.map((x,i)=>[x.code,i+1]));
     for (const item of shown) {
-      const tr=document.createElement('tr'); if(item.code===chosen) tr.className='highlight';
+      const tr=document.createElement('tr');
+      tr.dataset.code=item.code;
+      tr.tabIndex=0;
+      tr.setAttribute('role','button');
+      tr.setAttribute('aria-label',`选择组合 ${item.code}`);
+      if(item.code===chosen) tr.className='highlight';
+      tr.addEventListener('click',()=>selectCombination(item.code));
+      tr.addEventListener('keydown',event=>{
+        if (event.key==='Enter' || event.key===' ') {
+          event.preventDefault();
+          selectCombination(item.code);
+        }
+      });
       const values=[ranks.get(item.code),item.code,`${labels.animal[item.code[0]]} · ${labels.artifact[item.code[1]]}`,null,format(item.count)];
       for (const [index,val] of values.entries()) {
         const td=document.createElement('td');
