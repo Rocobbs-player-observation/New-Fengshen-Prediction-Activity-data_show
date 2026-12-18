@@ -4,7 +4,7 @@
 
 ## 相关页面
 
-- [打开统计网页](https://yuzhen-c.github.io/New-Fengshen-Prediction-Activity-data_show/)
+- [打开统计网页](https://rocobbs-player-observation.github.io/New-Fengshen-Prediction-Activity-data_show/)
 - [查看活动原帖](https://17roco.gamebbs.qq.com/forum.php?mod=viewthread&tid=166433)
 
 ## 数据说明
