@@ -16,6 +16,16 @@ def page(number, total, posts):
     return f'<a id="thread_subject">【奉神竞猜活动】故事</a>{links}<div id="postlist">{count}{"".join(pieces)}</div>'
 
 
+def page_with_visible_timestamps(number, total, posts):
+    html = page(number, total, posts)
+    for pid, _uid, date, _body in posts:
+        html = html.replace(
+            f'<span title="{date}">x</span>',
+            date,
+        )
+    return html
+
+
 class VoteParsingTest(unittest.TestCase):
     def test_common_formats(self):
         self.assertEqual(parse_vote('我选择：ECD'), 'ECD')
@@ -45,6 +55,17 @@ class VoteParsingTest(unittest.TestCase):
         self.assertEqual(result['unrecognized_replies'], 1)
         self.assertEqual(next(x for x in result['combinations'] if x['code']=='ECD')['count'], 2)
         self.assertEqual(result['marginals']['animal'][4]['count'], 2)
+
+    def test_visible_timestamp_without_title_is_parsed(self):
+        html = page_with_visible_timestamps(2, 2, [
+            (3045622, 10, '2026-12-18 11:00:00', '我选择：ECD'),
+        ])
+        result = build_snapshot({
+            1: page(1, 2, [(3045621, 11, '2026-12-18 10:02:00', '我选择：AAA')]),
+            2: html,
+        }, datetime(2026, 12, 18, tzinfo=timezone.utc))
+        self.assertEqual(result['unique_votes'], 2)
+        self.assertEqual(result['recognized_replies'], 2)
 
     def test_incomplete_scan_never_publishes(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete'):

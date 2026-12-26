@@ -127,11 +127,17 @@ def parse_page(html: str, page: int) -> tuple[BeautifulSoup, list[dict]]:
             continue
         body = div.select_one(f"#postmessage_{pid}")
         author = div.select_one("td.pls .authi a[href*='uid=']")
-        stamp = div.select_one(f"#authorposton{pid} span[title]")
+        stamp = div.select_one(f"#authorposton{pid}")
         if not body or not author or not stamp:
             continue
         user_match = UID.search(author.get("href", ""))
-        date_match = DATE.search(stamp.get("title", ""))
+        # Discuz has served the timestamp as a titled span, a title on the
+        # authorposton node, and plain visible text. Accept each form while
+        # still requiring a recognizable date before counting the post.
+        date_sources = [stamp.get("title", "")]
+        date_sources.extend(node.get("title", "") for node in stamp.select("[title]"))
+        date_sources.append(stamp.get_text(" ", strip=True))
+        date_match = next((match for source in date_sources if (match := DATE.search(source))), None)
         if not user_match or not date_match:
             continue
         # Don't interpret somebody else's words in a quote as this author's vote.
